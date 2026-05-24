@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://e-visa.kg/sitemap.xml

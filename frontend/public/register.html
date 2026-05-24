@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Регистрация — E-Visa</title>
+  <meta name="description" content="Создайте аккаунт E-Visa для онлайн-подачи заявки на визу в Кыргызстан." />
+  <meta property="og:title" content="Регистрация в E-Visa" />
+  <meta property="og:description" content="Создайте аккаунт E-Visa для подачи визовой заявки онлайн." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/main.css" />
+  <style>
+    .auth-page {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      background: linear-gradient(165deg, var(--bg-gray) 0%, var(--bg) 45%);
+    }
+    .auth-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 2rem;
+    }
+    .auth-logo {
+      text-align: center;
+      margin-bottom: 1.25rem;
+    }
+    .auth-logo .logo {
+      justify-content: center;
+    }
+    .auth-card h1 {
+      text-align: center;
+      font-size: 1.35rem;
+      margin-bottom: 0.35rem;
+    }
+    .auth-lead {
+      text-align: center;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-bottom: 1.25rem;
+    }
+    .form-group {
+      margin-bottom: 1rem;
+    }
+    .form-group label {
+      display: block;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 0.35rem;
+    }
+    .form-group input {
+      width: 100%;
+      padding: 0.65rem 0.85rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-family: var(--font);
+      font-size: 1rem;
+    }
+    .form-group input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(26, 86, 219, 0.15);
+    }
+    .auth-card .btn-primary {
+      width: 100%;
+      margin-top: 0.25rem;
+    }
+    .password-wrapper {
+      position: relative;
+    }
+    .password-wrapper input {
+      padding-right: 2.75rem;
+    }
+    .password-toggle {
+      position: absolute;
+      top: 50%;
+      right: 0.75rem;
+      transform: translateY(-50%);
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      color: var(--text-muted);
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 1.9rem;
+      height: 1.9rem;
+    }
+    .password-toggle:hover {
+      color: var(--text);
+    }
+    .password-toggle svg {
+      width: 1.2rem;
+      height: 1.2rem;
+      display: block;
+    }
+    .auth-footer {
+      text-align: center;
+      margin-top: 1.25rem;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+    .form-error {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #b91c1c;
+      padding: 0.65rem 0.85rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.875rem;
+      margin-bottom: 1rem;
+      display: none;
+    }
+    .form-error.is-visible {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div class="auth-page">
+    <main class="auth-card" aria-labelledby="reg-title">
+      <div class="auth-logo">
+        <a href="index.html" class="logo"><span class="logo-mark">EV</span>E-Visa</a>
+      </div>
+      <h1 id="reg-title">Регистрация</h1>
+      <p class="auth-lead">Создайте аккаунт, чтобы подать заявку на визу онлайн.</p>
+      <div id="form-error" class="form-error" role="alert"></div>
+      <form id="register-form" novalidate>
+        <div class="form-group">
+          <label for="full_name">ФИО</label>
+          <input type="text" id="full_name" name="full_name" autocomplete="name" required />
+        </div>
+        <div class="form-group">
+          <label for="email">Электронная почта</label>
+          <input type="email" id="email" name="email" autocomplete="email" required />
+        </div>
+        <div class="form-group">
+          <label for="phone">Телефон</label>
+          <input type="tel" id="phone" name="phone" autocomplete="tel" />
+        </div>
+        <div class="form-group">
+          <label for="password">Пароль</label>
+          <div class="password-wrapper">
+            <input type="password" id="password" name="password" autocomplete="new-password" required minlength="6" />
+            <button type="button" class="password-toggle" id="password-toggle" aria-label="Показать пароль" title="Показать пароль">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8Z" />
+                <line x1="1" y1="1" x2="23" y2="23" />
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="confirm_password">Подтверждение пароля</label>
+          <div class="password-wrapper">
+            <input type="password" id="confirm_password" name="confirm_password" autocomplete="new-password" required />
+            <button type="button" class="password-toggle" id="confirm-password-toggle" aria-label="Показать пароль" title="Показать пароль">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8Z" />
+                <line x1="1" y1="1" x2="23" y2="23" />
+              </svg>
+            </button>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary">Зарегистрироваться</button>
+      </form>
+      <p class="auth-footer">
+        Уже есть аккаунт? <a href="login.html">Войти</a>
+      </p>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+  <script src="assets/js/auth.js?v=3"></script>
+  <script src="assets/js/api.js?v=3"></script>
+  <script>
+    function showError(el, msg) {
+      el.textContent = msg;
+      el.classList.add('is-visible');
+    }
+    function hideError(el) {
+      el.textContent = '';
+      el.classList.remove('is-visible');
+    }
+    function mapRegisterError(err) {
+      if (!err || !err.message) return 'Не удалось зарегистрироваться. Попробуйте позже.';
+      var m = err.message.toLowerCase();
+      if (m.indexOf('already registered') !== -1 || m.indexOf('user already') !== -1)
+        return 'Пользователь с таким email уже зарегистрирован.';
+      if (m.indexOf('password') !== -1 && m.indexOf('least') !== -1)
+        return 'Пароль слишком короткий. Используйте не менее 6 символов.';
+      if (m.indexOf('email') !== -1 && m.indexOf('invalid') !== -1)
+        return 'Укажите корректный адрес электронной почты.';
+      return err.message;
+    }
+
+    function togglePasswordVisibility(input, button) {
+      if (!input || !button) return;
+
+      var openIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8Z"/><circle cx="12" cy="12" r="3"/></svg>';
+      var closedIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8Z"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
+
+      function updateState(show) {
+        input.type = show ? 'text' : 'password';
+        button.innerHTML = show ? openIcon : closedIcon;
+        button.setAttribute('aria-label', show ? 'Скрыть пароль' : 'Показать пароль');
+        button.title = show ? 'Скрыть пароль' : 'Показать пароль';
+      }
+
+      button.addEventListener('click', function () {
+        updateState(input.type === 'password');
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+      initSupabase();
+      var errEl = document.getElementById('form-error');
+      var form = document.getElementById('register-form');
+      var client = initSupabase();
+      togglePasswordVisibility(document.getElementById('password'), document.getElementById('password-toggle'));
+      togglePasswordVisibility(document.getElementById('confirm_password'), document.getElementById('confirm-password-toggle'));
+
+      form.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        hideError(errEl);
+        var full_name = document.getElementById('full_name').value.trim();
+        var email = document.getElementById('email').value.trim().toLowerCase();
+        var phone = document.getElementById('phone').value.trim();
+        var password = document.getElementById('password').value;
+        var confirm = document.getElementById('confirm_password').value;
+
+        if (!full_name || !email || !password) {
+          showError(errEl, 'Заполните обязательные поля.');
+          return;
+        }
+        if (password !== confirm) {
+          showError(errEl, 'Пароли не совпадают.');
+          return;
+        }
+        if (password.length < 6) {
+          showError(errEl, 'Пароль должен содержать не менее 6 символов.');
+          return;
+        }
+
+        if (!client) {
+          showError(errEl, 'Ошибка загрузки. Обновите страницу.');
+          return;
+        }
+
+        var btn = form.querySelector('button[type="submit"]');
+        btn.disabled = true;
+
+        try {
+          var meta = { full_name: full_name };
+          if (phone) meta.phone = phone;
+
+          // Отправляем данные на наш бэкенд, который создаёт подтверждённого пользователя
+          try {
+            var r = await fetch((window.BASE_URL || '') + '/api/auth/register', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ full_name: full_name, email: email, password: password, phone: phone }),
+            });
+
+            var resObj = null;
+            try {
+              var ct = r.headers.get('content-type') || '';
+              if (ct.indexOf('application/json') !== -1) {
+                resObj = await r.json();
+              }
+            } catch (e) {
+              resObj = null;
+            }
+
+            if (!r.ok || !resObj || resObj.success !== true) {
+              var msg = (resObj && resObj.message) ? resObj.message : ('Ошибка от сервера: ' + (r.status || 'no status'));
+              showError(errEl, msg);
+              btn.disabled = false;
+              return;
+            }
+
+            // Если бэкенд вернул сессию — пытаемся установить её в Supabase client и перенаправить
+            if (resObj.data && resObj.data.session) {
+              try {
+                var client2 = initSupabase();
+                if (client2 && client2.auth && typeof client2.auth.setSession === 'function') {
+                  await client2.auth.setSession(resObj.data.session);
+                }
+              } catch (e) {
+                // ignore
+              }
+              window.location.href = 'dashboard/index.html';
+            } else {
+              window.location.href = 'login.html';
+            }
+          } catch (err) {
+            showError(errEl, mapRegisterError(err));
+            btn.disabled = false;
+            return;
+          }
+        } catch (err) {
+          showError(errEl, mapRegisterError(err));
+          btn.disabled = false;
+        }
+      });
+    });
+  </script>
+</body>
+</html>

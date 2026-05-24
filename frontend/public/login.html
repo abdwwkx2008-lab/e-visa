@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Вход — E-Visa</title>
+  <meta name="description" content="Вход в личный кабинет E-Visa для подачи заявки на визу." />
+  <meta property="og:title" content="Вход в E-Visa" />
+  <meta property="og:description" content="Авторизация в личном кабинете для подачи и отслеживания визовых заявок." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/main.css" />
+  <style>
+    .auth-page {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      background: linear-gradient(165deg, var(--bg-gray) 0%, var(--bg) 45%);
+    }
+    .auth-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 2rem;
+    }
+    .auth-logo {
+      text-align: center;
+      margin-bottom: 1.5rem;
+    }
+    .auth-logo .logo {
+      justify-content: center;
+    }
+    .auth-card h1 {
+      text-align: center;
+      font-size: 1.35rem;
+      margin-bottom: 0.35rem;
+    }
+    .auth-lead {
+      text-align: center;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-bottom: 1.5rem;
+    }
+    .form-group {
+      margin-bottom: 1rem;
+    }
+    .form-group label {
+      display: block;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 0.35rem;
+    }
+    .form-group input {
+      width: 100%;
+      padding: 0.65rem 0.85rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-family: var(--font);
+      font-size: 1rem;
+    }
+    .form-group input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(26, 86, 219, 0.15);
+    }
+    .auth-card .btn-primary {
+      width: 100%;
+      margin-top: 0.25rem;
+    }
+    .password-wrapper {
+      position: relative;
+    }
+    .password-wrapper input {
+      padding-right: 2.75rem;
+    }
+    .password-toggle {
+      position: absolute;
+      top: 50%;
+      right: 0.75rem;
+      transform: translateY(-50%);
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      color: var(--text-muted);
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 1.9rem;
+      height: 1.9rem;
+    }
+    .password-toggle:hover {
+      color: var(--text);
+    }
+    .password-toggle svg {
+      width: 1.2rem;
+      height: 1.2rem;
+      display: block;
+    }
+    .auth-footer {
+      text-align: center;
+      margin-top: 1.25rem;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+    .form-error {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #b91c1c;
+      padding: 0.65rem 0.85rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.875rem;
+      margin-bottom: 1rem;
+      display: none;
+    }
+    .form-error.is-visible {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div class="auth-page">
+    <main class="auth-card" aria-labelledby="auth-title">
+      <div class="auth-logo">
+        <a href="index.html" class="logo"><span class="logo-mark">EV</span>E-Visa</a>
+      </div>
+      <h1 id="auth-title">Вход в кабинет</h1>
+      <p class="auth-lead">Введите email и пароль, указанные при регистрации.</p>
+      <div id="form-error" class="form-error" role="alert"></div>
+      <form id="login-form" novalidate>
+        <div class="form-group">
+          <label for="email">Электронная почта</label>
+          <input type="email" id="email" name="email" autocomplete="email" required />
+        </div>
+        <div class="form-group">
+          <label for="password">Пароль</label>
+          <div class="password-wrapper">
+            <input type="password" id="password" name="password" autocomplete="current-password" required />
+            <button type="button" class="password-toggle" id="password-toggle" aria-label="Показать пароль" title="Показать пароль">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8Z" />
+                <line x1="1" y1="1" x2="23" y2="23" />
+              </svg>
+            </button>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary">Войти</button>
+      </form>
+      <p class="auth-footer">
+        Нет аккаунта? <a href="register.html">Зарегистрироваться</a>
+      </p>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+  <script src="assets/js/auth.js?v=3"></script>
+  <script>
+    function showError(el, msg) {
+      el.textContent = msg;
+      el.classList.add('is-visible');
+    }
+    function hideError(el) {
+      el.textContent = '';
+      el.classList.remove('is-visible');
+    }
+    function mapAuthError(err) {
+      if (!err || !err.message) return 'Не удалось выполнить вход. Попробуйте снова.';
+      var m = err.message.toLowerCase();
+      if (m.indexOf('invalid login') !== -1 || m.indexOf('invalid credentials') !== -1)
+        return 'Неверный email или пароль.';
+      if (m.indexOf('email not confirmed') !== -1)
+        return 'Подтвердите адрес электронной почты по ссылке из письма.';
+      if (m.indexOf('network') !== -1)
+        return 'Нет соединения с сервером. Проверьте интернет.';
+      return err.message;
+    }
+
+    function togglePasswordVisibility(input, button) {
+      if (!input || !button) return;
+
+      var openIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8Z"/><circle cx="12" cy="12" r="3"/></svg>';
+      var closedIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8Z"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
+
+      function updateState(show) {
+        input.type = show ? 'text' : 'password';
+        button.innerHTML = show ? openIcon : closedIcon;
+        button.setAttribute('aria-label', show ? 'Скрыть пароль' : 'Показать пароль');
+        button.title = show ? 'Скрыть пароль' : 'Показать пароль';
+      }
+
+      button.addEventListener('click', function () {
+        updateState(input.type === 'password');
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+      initSupabase();
+      var errEl = document.getElementById('form-error');
+      var form = document.getElementById('login-form');
+      var client = initSupabase();
+      togglePasswordVisibility(document.getElementById('password'), document.getElementById('password-toggle'));
+
+      form.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        hideError(errEl);
+        if (!client) {
+          showError(errEl, 'Ошибка загрузки системы входа. Обновите страницу.');
+          return;
+        }
+        var email = document.getElementById('email').value.trim();
+        var password = document.getElementById('password').value;
+        if (!email || !password) {
+          showError(errEl, 'Заполните все поля.');
+          return;
+        }
+        var btn = form.querySelector('button[type="submit"]');
+        btn.disabled = true;
+        try {
+          var res = await client.auth.signInWithPassword({ email: email, password: password });
+          if (res.error) {
+            showError(errEl, mapAuthError(res.error));
+            btn.disabled = false;
+            return;
+          }
+          window.location.href = 'dashboard/index.html';
+        } catch (err) {
+          showError(errEl, mapAuthError(err));
+          btn.disabled = false;
+        }
+      });
+    });
+  </script>
+</body>
+</html>

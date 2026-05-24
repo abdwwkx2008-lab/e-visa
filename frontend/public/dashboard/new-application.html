@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Новая заявка — E-Visa</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../assets/css/main.css" />
+  <link rel="stylesheet" href="../assets/css/dashboard.css" />
+  <style>
+    .wizard-wrap { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); }
+    .wizard-top { padding: 1rem 1.25rem; border-bottom: 1px solid var(--border); }
+    .progress-track { width: 100%; height: 8px; border-radius: 999px; background: #e5e7eb; overflow: hidden; }
+    .progress-fill { height: 100%; width: 25%; background: linear-gradient(90deg, var(--primary), var(--primary-dark)); transition: width .25s ease; }
+    .step-status { margin-top: .6rem; color: var(--text-muted); font-size: .9rem; }
+    .wizard-body { padding: 1.25rem; }
+    .wizard-actions { display: flex; justify-content: space-between; gap: .75rem; padding: 1rem 1.25rem; border-top: 1px solid var(--border); }
+    .wizard-error { margin-bottom: 1rem; padding: .65rem .85rem; border-radius: var(--radius-sm); background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c; }
+    .visa-grid { display: grid; gap: .8rem; grid-template-columns: 1fr; }
+    @media (min-width: 640px) { .visa-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .visa-card { border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg); padding: .9rem; cursor: pointer; display: block; }
+    .visa-card input { margin-right: .5rem; }
+    .visa-card.is-active { border-color: var(--primary); background: rgba(26, 86, 219, .06); }
+    .visa-card-title { font-weight: 700; color: var(--text); margin-top: .25rem; }
+    .visa-card-meta { color: var(--text-muted); font-size: .9rem; }
+    .form-grid { display: grid; gap: .8rem; grid-template-columns: 1fr; }
+    @media (min-width: 640px) { .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .field { display: flex; flex-direction: column; gap: .3rem; }
+    .field label { font-weight: 600; color: var(--text); font-size: .92rem; }
+    .field input, .field select, .field textarea { border: 1px solid var(--border); border-radius: var(--radius-sm); padding: .62rem .75rem; font-family: var(--font); }
+    .field textarea { min-height: 94px; resize: vertical; }
+    .field.full { grid-column: 1 / -1; }
+    .upload-grid { display: grid; gap: .8rem; grid-template-columns: 1fr; }
+    @media (min-width: 900px) { .upload-grid { grid-template-columns: repeat(3, minmax(0,1fr)); } }
+    .upload-zone { border: 1px dashed #cbd5e1; border-radius: var(--radius); padding: .9rem; background: #fafcff; }
+    .upload-zone h3 { font-size: 1rem; margin-bottom: .35rem; }
+    .upload-zone .req { color: #b45309; font-size: .82rem; }
+    .upload-zone input { margin-top: .45rem; width: 100%; }
+    .upload-result { margin-top: .6rem; font-size: .88rem; }
+    .upload-result .ok { color: #047857; }
+    .upload-result .bad { color: #b91c1c; }
+    .upload-result ul { margin: .35rem 0 0; padding-left: 1.1rem; }
+    .doc-preview { width: 100%; max-height: 120px; object-fit: cover; border-radius: var(--radius-sm); border: 1px solid var(--border); margin-top: .5rem; }
+    .file-name { margin-top: .4rem; color: var(--text-muted); }
+    .hint { color: var(--text-muted); font-size: .88rem; }
+    .review-grid { display: grid; gap: 1rem; grid-template-columns: 1fr; }
+    @media (min-width: 900px) { .review-grid { grid-template-columns: 1.4fr 1fr; } }
+    .review-card { border: 1px solid var(--border); border-radius: var(--radius); padding: .9rem; background: var(--bg-gray); }
+    .review-list { margin: 0; padding-left: 1.1rem; }
+    .spinner-overlay { position: fixed; inset: 0; background: rgba(17,24,39,.38); display: flex; align-items: center; justify-content: center; z-index: 999; }
+    .spinner-box { background: white; border-radius: var(--radius); padding: 1rem 1.2rem; box-shadow: var(--shadow); display: flex; align-items: center; gap: .75rem; }
+    .spinner { width: 22px; height: 22px; border: 3px solid #dbeafe; border-top-color: var(--primary); border-radius: 999px; animation: spin .9s linear infinite; }
+    [hidden] { display: none !important; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body class="dashboard-body">
+  <div id="global-spinner" class="spinner-overlay" hidden>
+    <div class="spinner-box">
+      <div class="spinner"></div>
+      <div id="global-spinner-label">Загрузка…</div>
+    </div>
+  </div>
+
+  <div class="dashboard-layout">
+    <aside class="dashboard-sidebar" id="sidebar" aria-label="Меню кабинета">
+      <div class="sidebar-inner">
+        <div class="sidebar-brand">
+          <a href="../index.html" class="logo"><span class="logo-mark">EV</span>E-Visa</a>
+        </div>
+        <ul class="sidebar-nav">
+          <li><a href="index.html"><span class="nav-icon">🏠</span>Главная</a></li>
+          <li><a href="new-application.html" class="is-active"><span class="nav-icon">➕</span>Новая заявка</a></li>
+          <li><a href="application-status.html"><span class="nav-icon">📋</span>Статус заявки</a></li>
+        </ul>
+        <div class="sidebar-footer">
+          <button type="button" class="btn btn-secondary" onclick="logout()">Выйти</button>
+        </div>
+      </div>
+    </aside>
+    <div id="sidebar-overlay" class="sidebar-overlay"></div>
+
+    <div class="dashboard-main">
+      <header class="dashboard-topbar">
+        <button type="button" class="menu-toggle" id="menu-toggle" aria-expanded="false"><span></span></button>
+        <span class="topbar-title">Новая заявка</span>
+        <span style="width:44px;"></span>
+      </header>
+
+      <main class="dashboard-content">
+        <section class="dash-welcome">
+          <h1>Подача новой заявки</h1>
+          <p>Заполните все этапы и отправьте пакет документов онлайн.</p>
+        </section>
+
+        <section class="wizard-wrap">
+          <div class="wizard-top">
+            <div class="progress-track"><div id="progress-fill" class="progress-fill"></div></div>
+            <div id="step-status" class="step-status">Шаг 1 из 4</div>
+          </div>
+
+          <div class="wizard-body">
+            <div id="wizard-error" class="wizard-error" hidden></div>
+
+            <div id="step-1">
+              <h2>Шаг 1 — Выберите категорию визы</h2>
+              <div id="category-list" class="visa-grid"></div>
+            </div>
+
+            <div id="step-2" hidden>
+              <h2>Шаг 2 — Личные данные</h2>
+              <div class="form-grid">
+                <div class="field"><label for="full_name">ФИО</label><input id="full_name" type="text" /></div>
+                <div class="field"><label for="date_of_birth">Дата рождения</label><input id="date_of_birth" type="date" /></div>
+                <div class="field"><label for="passport_number">Номер паспорта</label><input id="passport_number" type="text" /></div>
+                <div class="field"><label for="passport_expiry">Срок действия паспорта</label><input id="passport_expiry" type="date" /></div>
+                <div class="field"><label for="nationality">Гражданство</label><input id="nationality" type="text" /></div>
+                <div class="field"><label for="phone">Телефон</label><input id="phone" type="tel" /></div>
+                <div class="field"><label for="email">Email</label><input id="email" type="email" /></div>
+                <div class="field">
+                  <label for="purpose_of_visit">Цель визита</label>
+                  <select id="purpose_of_visit">
+                    <option value="">Выберите цель</option>
+                    <option value="туризм">Туризм</option>
+                    <option value="бизнес">Бизнес</option>
+                    <option value="транзит">Транзит</option>
+                    <option value="учёба">Учёба</option>
+                    <option value="работа">Работа</option>
+                    <option value="другое">Другое</option>
+                  </select>
+                </div>
+                <div class="field"><label for="entry_date">Дата въезда</label><input id="entry_date" type="date" /></div>
+                <div class="field"><label for="exit_date">Дата выезда</label><input id="exit_date" type="date" /></div>
+                <div class="field full"><label for="additional_info">Дополнительная информация (необязательно)</label><textarea id="additional_info"></textarea></div>
+              </div>
+            </div>
+
+            <div id="step-3" hidden>
+              <h2>Шаг 3 — Загрузка документов</h2>
+              <div class="upload-grid">
+                <div class="upload-zone">
+                  <h3>Скан паспорта <span class="req">* обязательно</span></h3>
+                  <input id="passport_scan" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" />
+                  <div id="passport_scan-result" class="upload-result"></div>
+                </div>
+                <div class="upload-zone">
+                  <h3>Фото лица <span class="req">* обязательно</span></h3>
+                  <input id="portrait_photo" type="file" accept="image/jpeg,image/png,image/webp" />
+                  <div id="portrait_photo-result" class="upload-result"></div>
+                </div>
+                <div class="upload-zone">
+                  <h3>Дополнительные документы</h3>
+                  <input id="other_docs" type="file" multiple accept="image/jpeg,image/png,image/webp,application/pdf" />
+                  <div id="other-result" class="upload-result"><div class="hint">Дополнительные файлы не выбраны.</div></div>
+                </div>
+              </div>
+            </div>
+
+            <div id="step-4" hidden>
+              <h2>Шаг 4 — Проверка и отправка</h2>
+              <div class="review-grid">
+                <div class="review-card">
+                  <h3>Данные анкеты</h3>
+                  <ul id="review-summary" class="review-list"></ul>
+                </div>
+                <div class="review-card">
+                  <h3>Загруженные файлы</h3>
+                  <ul id="review-docs" class="review-list"></ul>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="wizard-actions">
+            <button type="button" class="btn btn-secondary" id="btn-prev">Назад</button>
+            <div style="display:flex; gap:.6rem;">
+              <button type="button" class="btn btn-primary" id="btn-next">Далее</button>
+              <button type="button" class="btn btn-primary" id="btn-submit" hidden>Отправить заявку</button>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+  <script src="../assets/js/auth.js?v=3"></script>
+  <script src="../assets/js/api.js?v=3"></script>
+  <script src="../assets/js/photo-check.js?v=3"></script>
+  <script src="../assets/js/application.js?v=3"></script>
+  <script>
+    (function () {
+      var side = document.getElementById('sidebar');
+      var overlay = document.getElementById('sidebar-overlay');
+      var toggle = document.getElementById('menu-toggle');
+      if (!toggle) return;
+      toggle.addEventListener('click', function () {
+        side.classList.toggle('is-open');
+        document.body.classList.toggle('sidebar-open', side.classList.contains('is-open'));
+      });
+      if (overlay) overlay.addEventListener('click', function () {
+        side.classList.remove('is-open');
+        document.body.classList.remove('sidebar-open');
+      });
+    })();
+  </script>
+</body>
+</html>

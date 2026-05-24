@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Статус заявки — E-Visa</title>
+  <meta name="description" content="Статус и документы визовой заявки в кабинете E-Visa." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../assets/css/main.css" />
+  <link rel="stylesheet" href="../assets/css/dashboard.css" />
+  <style>
+    .status-layout { display: grid; gap: 1rem; grid-template-columns: 1fr; }
+    @media (min-width: 1024px) { .status-layout { grid-template-columns: 1fr 1.2fr; align-items: start; } }
+    .status-card { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 1rem; }
+    .timeline { list-style: none; margin: 0; padding: 0; position: relative; }
+    .timeline::before { content: ''; position: absolute; left: 14px; top: 8px; bottom: 8px; width: 2px; background: #e5e7eb; }
+    .timeline-item { position: relative; padding-left: 2.25rem; margin-bottom: 1rem; }
+    .timeline-item:last-child { margin-bottom: 0; }
+    .timeline-dot { position: absolute; left: 6px; top: 2px; width: 18px; height: 18px; border-radius: 999px; border: 2px solid #cbd5e1; background: #fff; display:flex; align-items:center; justify-content:center; font-size:.72rem; }
+    .timeline-item .title { color: var(--text); font-weight: 600; }
+    .timeline-item .desc { color: var(--text-muted); font-size: .88rem; margin-top: .2rem; }
+    .timeline-item.is-done .timeline-dot { background: #10b981; border-color: #10b981; color: #fff; }
+    .timeline-item.is-current .timeline-dot { border-color: var(--primary); box-shadow: 0 0 0 4px rgba(26,86,219,.13); }
+    .timeline-item.status-submitted.is-current .timeline-dot { border-color: #6b7280; box-shadow: 0 0 0 4px rgba(107,114,128,.14); }
+    .timeline-item.status-documents_review.is-current .timeline-dot { border-color: #f59e0b; box-shadow: 0 0 0 4px rgba(245,158,11,.18); }
+    .timeline-item.status-sent_to_bishkek.is-current .timeline-dot { border-color: #3b82f6; box-shadow: 0 0 0 4px rgba(59,130,246,.17); }
+    .timeline-item.status-visa_processing.is-current .timeline-dot { border-color: #8b5cf6; box-shadow: 0 0 0 4px rgba(139,92,246,.18); }
+    .timeline-item.status-visa_ready.is-current .timeline-dot { border-color: #10b981; box-shadow: 0 0 0 4px rgba(16,185,129,.2); }
+    .kv { display:grid; grid-template-columns: 1fr; gap:.65rem; }
+    .kv .row { border-bottom:1px solid var(--border); padding-bottom:.5rem; }
+    .kv .k { font-size:.82rem; color: var(--text-muted); margin-bottom:.15rem; }
+    .kv .v { color: var(--text); font-weight:500; }
+    .docs-list { list-style:none; padding:0; margin:0; }
+    .docs-list li { padding:.65rem .75rem; border:1px solid var(--border); border-radius: var(--radius-sm); margin-bottom:.55rem; background:#fff; }
+    .docs-list li:last-child{ margin-bottom:0; }
+    .doc-type { font-weight:600; color: var(--text); }
+    .doc-link { display:inline-block; margin-top:.2rem; font-size:.88rem; }
+    .status-actions { margin-top: 1rem; display:flex; gap:.6rem; flex-wrap:wrap; }
+    .loading-box, .error-box { background: var(--bg); border:1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding:1rem; }
+    .error-box { border-color:#fecaca; background:#fef2f2; color:#991b1b; }
+  </style>
+</head>
+<body class="dashboard-body">
+  <div class="dashboard-layout">
+    <aside class="dashboard-sidebar" id="sidebar" aria-label="Меню кабинета">
+      <div class="sidebar-inner">
+        <div class="sidebar-brand">
+          <a href="../index.html" class="logo"><span class="logo-mark">EV</span>E-Visa</a>
+        </div>
+        <ul class="sidebar-nav">
+          <li><a href="index.html"><span class="nav-icon">🏠</span>Главная</a></li>
+          <li><a href="new-application.html"><span class="nav-icon">➕</span>Новая заявка</a></li>
+          <li><a href="application-status.html" class="is-active"><span class="nav-icon">📋</span>Статус заявки</a></li>
+        </ul>
+        <div class="sidebar-footer">
+          <button type="button" class="btn btn-secondary" id="btn-logout">Выйти</button>
+        </div>
+      </div>
+    </aside>
+    <div id="sidebar-overlay" class="sidebar-overlay"></div>
+
+    <div class="dashboard-main">
+      <header class="dashboard-topbar">
+        <button type="button" class="menu-toggle" id="menu-toggle" aria-expanded="false"><span></span></button>
+        <span class="topbar-title">Статус заявки</span>
+        <span style="width:44px;"></span>
+      </header>
+
+      <main class="dashboard-content">
+        <header class="dash-welcome">
+          <h1>Статус заявки</h1>
+          <p id="subtitle">Проверяем данные заявки…</p>
+        </header>
+
+        <div id="loading" class="loading-box">Загрузка статуса…</div>
+        <div id="error" class="error-box" hidden></div>
+
+        <section id="content" class="status-layout" hidden>
+          <article class="status-card">
+            <h2 style="margin-top:0;">Этапы обработки</h2>
+            <ul id="timeline" class="timeline"></ul>
+          </article>
+
+          <div style="display:grid; gap:1rem;">
+            <article class="status-card">
+              <h2 style="margin-top:0;">Детали заявки</h2>
+              <div id="details" class="kv"></div>
+              <div id="status-actions" class="status-actions"></div>
+            </article>
+            <article class="status-card">
+              <h2 style="margin-top:0;">Загруженные документы</h2>
+              <ul id="documents" class="docs-list"></ul>
+            </article>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+  <script src="../assets/js/auth.js?v=3"></script>
+  <script src="../assets/js/api.js?v=3"></script>
+  <script>
+    var STATUS_ORDER = [
+      'submitted',
+      'documents_review',
+      'sent_to_bishkek',
+      'visa_processing',
+      'visa_ready',
+    ];
+
+    var STATUS_INFO = {
+      submitted: { label: 'Заявка отправлена', desc: 'Мы получили вашу заявку и поставили её в обработку.', cls: 'status-submitted' },
+      documents_review: { label: 'Документы проверяются', desc: 'Специалист проверяет корректность и читаемость документов.', cls: 'status-documents_review' },
+      sent_to_bishkek: { label: 'Заявка отправлена в Бишкек', desc: 'Досье передано в визовый отдел для дальнейшего рассмотрения.', cls: 'status-sent_to_bishkek' },
+      visa_processing: { label: 'Виза готовится', desc: 'Идёт финальная обработка и подготовка визового документа.', cls: 'status-visa_processing' },
+      visa_ready: { label: 'Виза готова', desc: 'Можно скачать PDF визы в личном кабинете.', cls: 'status-visa_ready' },
+    };
+
+    var DOC_LABELS = {
+      passport_photo: 'Фото паспорта',
+      passport_scan: 'Скан паспорта',
+      portrait_photo: 'Фото лица',
+      invitation_letter: 'Письмо-приглашение',
+      other: 'Дополнительный документ',
+    };
+
+    function qp(name) {
+      return new URLSearchParams(window.location.search).get(name);
+    }
+
+    function fmtDate(v) {
+      if (!v) return '—';
+      try {
+        return new Date(v).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
+      } catch (e) {
+        return v;
+      }
+    }
+
+    function textOrDash(v) {
+      return v == null || v === '' ? '—' : String(v);
+    }
+
+    function renderTimeline(status) {
+      var wrap = document.getElementById('timeline');
+      var currentIdx = STATUS_ORDER.indexOf(status);
+      if (currentIdx < 0) currentIdx = 0;
+      wrap.innerHTML = STATUS_ORDER.map(function (s, idx) {
+        var info = STATUS_INFO[s];
+        var isDone = idx < currentIdx;
+        var isCurrent = idx === currentIdx;
+        return (
+          '<li class="timeline-item ' + info.cls + (isDone ? ' is-done' : '') + (isCurrent ? ' is-current' : '') + '">' +
+          '<span class="timeline-dot">' + (isDone ? '✓' : '') + '</span>' +
+          '<div class="title">' + info.label + '</div>' +
+          '<div class="desc">' + info.desc + '</div>' +
+          '</li>'
+        );
+      }).join('');
+    }
+
+    function renderDetails(app) {
+      var details = document.getElementById('details');
+      var statusLabel = STATUS_INFO[app.status] ? STATUS_INFO[app.status].label : app.status;
+      details.innerHTML =
+        '<div class="row"><div class="k">ID заявки</div><div class="v">' + textOrDash(app.id) + '</div></div>' +
+        '<div class="row"><div class="k">Категория визы</div><div class="v">Категория №' + textOrDash(app.visa_category_id) + '</div></div>' +
+        '<div class="row"><div class="k">Статус</div><div class="v">' + statusLabel + '</div></div>' +
+        '<div class="row"><div class="k">ФИО</div><div class="v">' + textOrDash(app.full_name) + '</div></div>' +
+        '<div class="row"><div class="k">Паспорт</div><div class="v">' + textOrDash(app.passport_number) + '</div></div>' +
+        '<div class="row"><div class="k">Дата рождения</div><div class="v">' + fmtDate(app.date_of_birth) + '</div></div>' +
+        '<div class="row"><div class="k">Срок паспорта</div><div class="v">' + fmtDate(app.passport_expiry) + '</div></div>' +
+        '<div class="row"><div class="k">Въезд / выезд</div><div class="v">' + fmtDate(app.entry_date) + ' / ' + fmtDate(app.exit_date) + '</div></div>';
+    }
+
+    function renderDocs(list) {
+      var wrap = document.getElementById('documents');
+      if (!list || !list.length) {
+        wrap.innerHTML = '<li>Документы пока не загружены.</li>';
+        return;
+      }
+      wrap.innerHTML = list.map(function (d) {
+        var label = DOC_LABELS[d.document_type] || d.document_type || 'Документ';
+        var link = d.file_url ? '<a class="doc-link" href="' + d.file_url + '" target="_blank" rel="noopener">Открыть файл</a>' : '';
+        return '<li><div class="doc-type">' + label + '</div>' + link + '</li>';
+      }).join('');
+    }
+
+    function renderVisaButton(app) {
+      var actions = document.getElementById('status-actions');
+      var html = '<a class="btn btn-secondary" href="index.html">К списку заявок</a>';
+      if (app.status === 'visa_ready' && app.visa_pdf_url) {
+        html = '<a class="btn btn-primary" target="_blank" rel="noopener" href="' + app.visa_pdf_url + '">Скачать визу PDF</a> ' + html;
+      }
+      actions.innerHTML = html;
+    }
+
+    function setError(msg) {
+      document.getElementById('loading').hidden = true;
+      var e = document.getElementById('error');
+      e.hidden = false;
+      e.textContent = msg;
+      document.getElementById('content').hidden = true;
+    }
+
+    document.addEventListener('DOMContentLoaded', async function () {
+      initSupabase();
+      var session = await requireAuth();
+      if (!session) {
+        document.getElementById('loading').hidden = true;
+        return;
+      }
+
+      document.getElementById('btn-logout').addEventListener('click', function () { logout(); });
+
+      var sidebar = document.getElementById('sidebar');
+      var overlay = document.getElementById('sidebar-overlay');
+      var menuToggle = document.getElementById('menu-toggle');
+      menuToggle.addEventListener('click', function () {
+        var open = sidebar.classList.toggle('is-open');
+        document.body.classList.toggle('sidebar-open', open);
+        menuToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      });
+      overlay.addEventListener('click', function () {
+        sidebar.classList.remove('is-open');
+        document.body.classList.remove('sidebar-open');
+        menuToggle.setAttribute('aria-expanded', 'false');
+      });
+
+      var appId = qp('id');
+      if (!appId) {
+        setError('Не указан идентификатор заявки в адресе страницы.');
+        return;
+      }
+
+      var res = await getApplication(appId);
+      if (!res.ok || !res.data || !res.data.success) {
+        var msg = (res.data && res.data.message) || 'Заявка не найдена или недоступна.';
+        setError(msg);
+        return;
+      }
+
+      var payload = res.data.data || {};
+      var app = payload.application;
+      if (!app) {
+        setError('Заявка не найдена.');
+        return;
+      }
+
+      renderTimeline(app.status);
+      renderDetails(app);
+      renderDocs(payload.documents || []);
+      renderVisaButton(app);
+      document.getElementById('subtitle').textContent = 'Текущий статус: ' + (STATUS_INFO[app.status] ? STATUS_INFO[app.status].label : app.status);
+
+      document.getElementById('loading').hidden = true;
+      document.getElementById('error').hidden = true;
+      document.getElementById('content').hidden = false;
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,365 @@
+/* ============================================
+   Личный кабинет клиента (dashboard)
+   ============================================ */
+
+:root {
+  --sidebar-w: 240px;
+  --dash-header-h: 56px;
+}
+
+.dashboard-body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg-gray, #f9fafb);
+  font-family: var(--font, 'Plus Jakarta Sans', system-ui, sans-serif);
+}
+
+.dashboard-layout {
+  display: flex;
+  min-height: 100vh;
+}
+
+.dashboard-sidebar {
+  width: var(--sidebar-w);
+  flex-shrink: 0;
+  background: var(--bg, #fff);
+  border-right: 1px solid var(--border, #e5e7eb);
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  z-index: 200;
+  transform: translateX(-100%);
+  transition: transform 0.25s ease;
+}
+
+.dashboard-sidebar.is-open {
+  transform: translateX(0);
+}
+
+@media (min-width: 1024px) {
+  .dashboard-sidebar {
+    position: relative;
+    transform: translateX(0);
+  }
+}
+
+.sidebar-inner {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 1rem 0;
+}
+
+.sidebar-brand {
+  padding: 0 1rem 1rem;
+  border-bottom: 1px solid var(--border, #e5e7eb);
+}
+
+.sidebar-brand .logo {
+  font-size: 1.1rem;
+}
+
+.sidebar-nav {
+  list-style: none;
+  margin: 0;
+  padding: 1rem 0;
+  flex: 1;
+}
+
+.sidebar-nav li {
+  margin: 0;
+}
+
+.sidebar-nav a {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.65rem 1rem;
+  color: var(--text-muted, #6b7280);
+  font-weight: 500;
+  border-left: 3px solid transparent;
+}
+
+.sidebar-nav a:hover {
+  background: rgba(26, 86, 219, 0.06);
+  color: var(--primary, #1a56db);
+}
+
+.sidebar-nav a.is-active {
+  color: var(--primary, #1a56db);
+  background: rgba(26, 86, 219, 0.08);
+  border-left-color: var(--primary, #1a56db);
+}
+
+.sidebar-nav .nav-icon {
+  font-size: 1.15rem;
+  width: 1.5rem;
+  text-align: center;
+}
+
+.sidebar-footer {
+  padding: 1rem;
+  border-top: 1px solid var(--border, #e5e7eb);
+}
+
+.sidebar-footer .btn {
+  width: 100%;
+}
+
+.sidebar-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(17, 24, 39, 0.35);
+  z-index: 150;
+}
+
+body.sidebar-open .sidebar-overlay {
+  display: block;
+}
+
+@media (min-width: 1024px) {
+  body.sidebar-open .sidebar-overlay {
+    display: none !important;
+  }
+}
+
+.dashboard-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.65rem 1rem;
+  background: var(--bg, #fff);
+  border-bottom: 1px solid var(--border, #e5e7eb);
+  position: sticky;
+  top: 0;
+  z-index: 120;
+}
+
+@media (min-width: 1024px) {
+  .dashboard-topbar {
+    display: none;
+  }
+}
+
+.menu-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--border, #e5e7eb);
+  border-radius: var(--radius-sm, 6px);
+  background: var(--bg, #fff);
+  cursor: pointer;
+}
+
+.menu-toggle span {
+  display: block;
+  width: 18px;
+  height: 2px;
+  background: var(--text, #111827);
+  position: relative;
+}
+
+.menu-toggle span::before,
+.menu-toggle span::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  width: 18px;
+  height: 2px;
+  background: var(--text, #111827);
+}
+
+.menu-toggle span::before {
+  top: -6px;
+}
+
+.menu-toggle span::after {
+  top: 6px;
+}
+
+.topbar-title {
+  font-weight: 700;
+  color: var(--text, #111827);
+  font-size: 1rem;
+}
+
+.dashboard-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.dashboard-content {
+  padding: 1.25rem;
+  max-width: 1100px;
+}
+
+@media (min-width: 640px) {
+  .dashboard-content {
+    padding: 1.5rem 2rem;
+  }
+}
+
+.dash-welcome {
+  margin-bottom: 1.5rem;
+}
+
+.dash-welcome h1 {
+  font-size: clamp(1.25rem, 3vw, 1.75rem);
+  margin-bottom: 0.25rem;
+}
+
+.dash-welcome p {
+  color: var(--text-muted, #6b7280);
+  margin: 0;
+}
+
+.stats-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: 1fr;
+  margin-bottom: 2rem;
+}
+
+@media (min-width: 640px) {
+  .stats-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.stat-card {
+  background: var(--bg, #fff);
+  border: 1px solid var(--border, #e5e7eb);
+  border-radius: var(--radius, 8px);
+  padding: 1.25rem;
+  box-shadow: var(--shadow, 0 1px 3px rgba(0, 0, 0, 0.08));
+}
+
+.stat-card .stat-value {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--primary, #1a56db);
+  line-height: 1.2;
+}
+
+.stat-card .stat-label {
+  font-size: 0.875rem;
+  color: var(--text-muted, #6b7280);
+  margin-top: 0.35rem;
+}
+
+.dash-panel {
+  background: var(--bg, #fff);
+  border: 1px solid var(--border, #e5e7eb);
+  border-radius: var(--radius, 8px);
+  box-shadow: var(--shadow, 0 1px 3px rgba(0, 0, 0, 0.08));
+  overflow: hidden;
+}
+
+.panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--border, #e5e7eb);
+}
+
+.panel-head h2 {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.table-responsive {
+  overflow-x: auto;
+}
+
+.dash-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.dash-table th,
+.dash-table td {
+  padding: 0.85rem 1.25rem;
+  text-align: left;
+  border-bottom: 1px solid var(--border, #e5e7eb);
+}
+
+.dash-table th {
+  background: var(--bg-gray, #f9fafb);
+  color: var(--text, #111827);
+  font-weight: 600;
+}
+
+.dash-table tr:last-child td {
+  border-bottom: none;
+}
+
+.dash-table tbody tr:hover {
+  background: rgba(249, 250, 251, 0.9);
+}
+
+.badge-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.badge-status--submitted {
+  background: #f3f4f6;
+  color: #4b5563;
+}
+
+.badge-status--documents_review {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.badge-status--sent_to_bishkek {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.badge-status--visa_processing {
+  background: #ede9fe;
+  color: #6d28d9;
+}
+
+.badge-status--visa_ready {
+  background: #d1fae5;
+  color: #047857;
+}
+
+.btn-sm {
+  padding: 0.4rem 0.75rem;
+  font-size: 0.8125rem;
+}
+
+.empty-state {
+  padding: 2rem 1.25rem;
+  text-align: center;
+  color: var(--text-muted, #6b7280);
+}
+
+.loading-screen {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  font-family: var(--font, 'Plus Jakarta Sans', sans-serif);
+  color: var(--text-muted, #6b7280);
+}

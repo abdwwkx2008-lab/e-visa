@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Админ-панель — E-Visa</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="admin.css" />
+</head>
+<body data-page="dashboard">
+  <div id="overlay" class="overlay"></div>
+  <div class="admin-layout">
+    <aside id="sidebar" class="admin-sidebar">
+      <div class="admin-brand"><span class="logo-dot">EV</span>E‑Visa Admin</div>
+      <ul class="admin-nav">
+        <li><a class="active" href="index.html">📊 Дашборд</a></li>
+        <li><a href="applications.html">📋 Заявки</a></li>
+        <li><a href="#clients">👥 Клиенты</a></li>
+      </ul>
+      <div class="sidebar-bottom">
+        <button id="btn-logout" class="btn">Выйти</button>
+      </div>
+    </aside>
+
+    <main class="admin-main">
+      <header class="admin-topbar">
+        <button id="menu-btn" class="menu-btn">☰</button>
+        <strong>Админ-дэшборд</strong>
+        <span id="admin-user" class="muted"></span>
+      </header>
+
+      <section class="admin-content">
+        <div id="global-message" hidden></div>
+
+        <div class="stats-grid">
+          <article class="card stat"><div id="stat-total" class="num">—</div><div class="lbl">Всего заявок</div></article>
+          <article class="card stat"><div id="stat-today" class="num">—</div><div class="lbl">Новые сегодня</div></article>
+          <article class="card stat"><div id="stat-review" class="num">—</div><div class="lbl">На проверке</div></article>
+          <article class="card stat"><div id="stat-ready" class="num">—</div><div class="lbl">Визы готовы</div></article>
+        </div>
+
+        <section class="card">
+          <div class="panel-head">
+            <h2>Последние заявки</h2>
+            <a class="btn btn-primary" href="applications.html">Открыть все</a>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Дата</th><th>Клиент</th><th>Статус</th><th>Действие</th></tr>
+              </thead>
+              <tbody id="recent-apps"></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+  <script src="../frontend/public/assets/js/auth.js?v=2"></script>
+  <script src="../frontend/public/assets/js/api.js?v=2"></script>
+  <script src="admin.js"></script>
+</body>
+</html>

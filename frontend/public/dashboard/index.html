@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Личный кабинет — E-Visa</title>
+  <meta name="description" content="Ваши заявки на визу и статусы в сервисе E-Visa." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../assets/css/main.css" />
+  <link rel="stylesheet" href="../assets/css/dashboard.css" />
+</head>
+<body class="dashboard-body">
+  <div id="app-loading" class="loading-screen">Загрузка кабинета…</div>
+
+  <div id="app-root" class="dashboard-layout" hidden>
+    <aside id="sidebar" class="dashboard-sidebar" aria-label="Меню кабинета">
+      <div class="sidebar-inner">
+        <div class="sidebar-brand">
+          <a href="../index.html" class="logo"><span class="logo-mark">EV</span>E-Visa</a>
+        </div>
+        <ul class="sidebar-nav">
+          <li>
+            <a href="index.html" class="is-active"><span class="nav-icon" aria-hidden="true">🏠</span>Главная</a>
+          </li>
+          <li>
+            <a href="new-application.html"><span class="nav-icon" aria-hidden="true">➕</span>Новая заявка</a>
+          </li>
+          <li>
+            <a href="application-status.html"><span class="nav-icon" aria-hidden="true">📋</span>Статус заявки</a>
+          </li>
+        </ul>
+        <div class="sidebar-footer">
+          <button type="button" class="btn btn-secondary" id="btn-logout">Выйти</button>
+        </div>
+      </div>
+    </aside>
+
+    <div id="sidebar-overlay" class="sidebar-overlay" aria-hidden="true"></div>
+
+    <div class="dashboard-main">
+      <header class="dashboard-topbar">
+        <button type="button" class="menu-toggle" id="menu-toggle" aria-expanded="false" aria-controls="sidebar">
+          <span></span>
+        </button>
+        <span class="topbar-title">Кабинет</span>
+        <span style="width:44px"></span>
+      </header>
+
+      <div class="dashboard-content">
+        <header class="dash-welcome">
+          <h1 id="welcome-title">Добро пожаловать!</h1>
+          <p id="welcome-sub">Управление заявками на визу</p>
+        </header>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div id="stat-total" class="stat-value">—</div>
+            <div class="stat-label">Всего заявок</div>
+          </div>
+          <div class="stat-card">
+            <div id="stat-active" class="stat-value">—</div>
+            <div class="stat-label">Активные</div>
+          </div>
+          <div class="stat-card">
+            <div id="stat-done" class="stat-value">—</div>
+            <div class="stat-label">Завершённые</div>
+          </div>
+        </div>
+
+        <section class="dash-panel" aria-labelledby="recent-apps">
+          <div class="panel-head">
+            <h2 id="recent-apps">Последние заявки</h2>
+            <a href="new-application.html" class="btn btn-primary btn-sm">Подать новую заявку</a>
+          </div>
+          <div id="table-wrap" class="table-responsive">
+            <table class="dash-table">
+              <thead>
+                <tr>
+                  <th>Дата</th>
+                  <th>Тип визы</th>
+                  <th>Статус</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="apps-tbody">
+              </tbody>
+            </table>
+          </div>
+          <div id="apps-empty" class="empty-state" hidden>Заявок пока нет. Нажмите «Подать новую заявку», чтобы начать.</div>
+          <div id="apps-error" class="empty-state" hidden></div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+  <script src="../assets/js/auth.js?v=3"></script>
+  <script src="../assets/js/api.js?v=3"></script>
+  <script>
+    var STATUS_LABELS = {
+      submitted: 'Отправлена',
+      documents_review: 'Проверка документов',
+      sent_to_bishkek: 'Отправлено в Бишкек',
+      visa_processing: 'Виза готовится',
+      visa_ready: 'Виза готова',
+    };
+
+    function badgeClass(status) {
+      var map = {
+        submitted: 'badge-status--submitted',
+        documents_review: 'badge-status--documents_review',
+        sent_to_bishkek: 'badge-status--sent_to_bishkek',
+        visa_processing: 'badge-status--visa_processing',
+        visa_ready: 'badge-status--visa_ready',
+      };
+      return map[status] || 'badge-status--submitted';
+    }
+
+    function formatDate(iso) {
+      if (!iso) return '—';
+      try {
+        return new Date(iso).toLocaleDateString('ru-RU', {
+          day: 'numeric',
+          month: 'short',
+          year: 'numeric',
+        });
+      } catch (e) {
+        return '—';
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', async function () {
+      initSupabase();
+      var loading = document.getElementById('app-loading');
+      try {
+        var session = await requireAuth();
+        if (!session) {
+          if (loading) loading.hidden = true;
+          return;
+        }
+
+        var root = document.getElementById('app-root');
+      loading.hidden = true;
+      root.hidden = false;
+
+      var user = await getCurrentUser();
+      var name =
+        (user && user.user_metadata && user.user_metadata.full_name) ||
+        (user && user.email) ||
+        'пользователь';
+      document.getElementById('welcome-title').textContent = 'Добро пожаловать, ' + name + '!';
+
+      var sidebar = document.getElementById('sidebar');
+      var overlay = document.getElementById('sidebar-overlay');
+      var menuToggle = document.getElementById('menu-toggle');
+
+      function closeSidebar() {
+        sidebar.classList.remove('is-open');
+        document.body.classList.remove('sidebar-open');
+        menuToggle.setAttribute('aria-expanded', 'false');
+      }
+      function openSidebar() {
+        sidebar.classList.add('is-open');
+        document.body.classList.add('sidebar-open');
+        menuToggle.setAttribute('aria-expanded', 'true');
+      }
+
+      menuToggle.addEventListener('click', function () {
+        if (sidebar.classList.contains('is-open')) closeSidebar();
+        else openSidebar();
+      });
+      overlay.addEventListener('click', closeSidebar);
+      window.addEventListener('resize', function () {
+        if (window.matchMedia('(min-width: 1024px)').matches) closeSidebar();
+      });
+
+      document.getElementById('btn-logout').addEventListener('click', function () {
+        logout();
+      });
+
+      var tbody = document.getElementById('apps-tbody');
+      var emptyEl = document.getElementById('apps-empty');
+      var errEl = document.getElementById('apps-error');
+
+      var res = await getApplications();
+      if (!res.ok || !res.data || !res.data.success) {
+        var msg =
+          (res.data && res.data.message) ||
+          (res.networkError ? 'Не удалось связаться с сервером. Запустите API на localhost:3000.' : 'Не удалось загрузить заявки.');
+        errEl.textContent = msg;
+        errEl.hidden = false;
+        document.getElementById('table-wrap').hidden = true;
+        document.getElementById('stat-total').textContent = '0';
+        document.getElementById('stat-active').textContent = '0';
+        document.getElementById('stat-done').textContent = '0';
+        return;
+      }
+
+      var apps = (res.data.data && res.data.data.applications) || [];
+      var total = apps.length;
+      var done = apps.filter(function (a) {
+        return a.status === 'visa_ready';
+      }).length;
+      var active = total - done;
+
+      document.getElementById('stat-total').textContent = String(total);
+      document.getElementById('stat-active').textContent = String(active);
+      document.getElementById('stat-done').textContent = String(done);
+
+      if (apps.length === 0) {
+        emptyEl.hidden = false;
+        document.getElementById('table-wrap').hidden = true;
+        return;
+      }
+
+      var recent = apps.slice(0, 15);
+      tbody.innerHTML = recent
+        .map(function (a) {
+          var label = STATUS_LABELS[a.status] || a.status;
+          var visaLabel = 'Категория №' + (a.visa_category_id != null ? a.visa_category_id : '—');
+          var bc = badgeClass(a.status);
+          return (
+            '<tr>' +
+            '<td><a href="application-status.html?id=' +
+            encodeURIComponent(a.id) +
+            '">' +
+            formatDate(a.created_at) +
+            '</a></td>' +
+            '<td><a href="application-status.html?id=' +
+            encodeURIComponent(a.id) +
+            '">' +
+            visaLabel +
+            '</a></td>' +
+            '<td><span class="badge-status ' +
+            bc +
+            '">' +
+            label +
+            '</span></td>' +
+            '<td><a class="btn btn-secondary btn-sm" href="application-status.html?id=' +
+            encodeURIComponent(a.id) +
+            '">Открыть</a></td>' +
+            '</tr>'
+          );
+        })
+        .join('');
+      } catch (err) {
+        console.error('[dashboard] init failed:', err);
+        if (loading) loading.hidden = true;
+        window.location.href = '../login.html';
+      }
+    });
+  </script>
+</body>
+</html>

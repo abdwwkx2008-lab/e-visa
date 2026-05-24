@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Заявка — Админ E-Visa</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="admin.css" />
+</head>
+<body data-page="application-detail">
+  <div id="overlay" class="overlay"></div>
+  <div class="admin-layout">
+    <aside id="sidebar" class="admin-sidebar">
+      <div class="admin-brand"><span class="logo-dot">EV</span>E‑Visa Admin</div>
+      <ul class="admin-nav">
+        <li><a href="index.html">📊 Дашборд</a></li>
+        <li><a class="active" href="applications.html">📋 Заявки</a></li>
+        <li><a href="index.html#clients">👥 Клиенты</a></li>
+      </ul>
+      <div class="sidebar-bottom">
+        <button id="btn-logout" class="btn">Выйти</button>
+      </div>
+    </aside>
+
+    <main class="admin-main">
+      <header class="admin-topbar">
+        <button id="menu-btn" class="menu-btn">☰</button>
+        <strong>Детали заявки</strong>
+        <span id="admin-user" class="muted"></span>
+      </header>
+
+      <section class="admin-content">
+        <div id="global-message" hidden></div>
+        <div id="detail-msg" hidden></div>
+
+        <div class="detail-grid">
+          <section class="card kv">
+            <h2>Информация о клиенте</h2>
+            <div id="app-details"></div>
+          </section>
+
+          <section class="card kv">
+            <h2>Изменение статуса</h2>
+            <div class="controls">
+              <select id="status-select">
+                <option value="submitted">Заявка отправлена</option>
+                <option value="documents_review">Документы проверяются</option>
+                <option value="sent_to_bishkek">Отправлена в Бишкек</option>
+                <option value="visa_processing">Виза готовится</option>
+                <option value="visa_ready">Виза готова</option>
+              </select>
+              <button id="save-status-btn" class="btn btn-primary">Сохранить</button>
+            </div>
+            <div id="visa-upload-section" hidden>
+              <h3>Загрузить PDF визы</h3>
+              <div class="controls">
+                <input id="visa-file" type="file" accept="application/pdf" />
+                <button id="upload-visa-btn" class="btn btn-primary">Загрузить PDF</button>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <section class="card" style="margin-top:1rem;">
+          <div class="panel-head"><h2>Документы</h2></div>
+          <div id="docs-grid" class="docs-grid" style="padding:1rem;"></div>
+        </section>
+
+        <section class="card" style="margin-top:1rem;">
+          <div class="panel-head"><h2>История статусов</h2></div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Дата</th><th>Старый статус</th><th>Новый статус</th><th>Примечание</th></tr>
+              </thead>
+              <tbody id="history-body"></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+  <script src="../frontend/public/assets/js/auth.js?v=2"></script>
+  <script src="../frontend/public/assets/js/api.js?v=2"></script>
+  <script src="admin.js"></script>
+</body>
+</html>
